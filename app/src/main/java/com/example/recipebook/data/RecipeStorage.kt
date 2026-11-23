@@ -24,6 +24,7 @@ object RecipeStorage {
                 put("instructions", JSONArray(recipe.instructions))
                 put("isFavorite", recipe.isFavorite)
                 put("imageUrl", recipe.imageUrl)
+                put("localImagePath", recipe.localImagePath)
             }
 
             jsonArray.put(jsonObject)
@@ -66,6 +67,8 @@ object RecipeStorage {
                         .toStringList(),
                     isFavorite = jsonObject.getBoolean("isFavorite"),
                     imageUrl = jsonObject.optString("imageUrl")
+                        .takeIf { it.isNotBlank() && it != "null" },
+                    localImagePath = jsonObject.optString("localImagePath")
                         .takeIf { it.isNotBlank() && it != "null" }
                 )
             }

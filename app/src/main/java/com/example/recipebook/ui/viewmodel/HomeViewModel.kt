@@ -6,12 +6,15 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recipebook.data.repository.SushiRepositoryImpl
 import com.example.recipebook.domain.model.SushiRecipe
+import java.io.File
 import java.io.IOException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -39,7 +42,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     throw IOException("Test error")
                 }
 
-                val recipes = repository.getRecipes()
+                val recipes = withContext(Dispatchers.IO) {
+                    repository.getRecipes()
+                }
 
                 _uiState.update {
                     it.copy(
@@ -116,7 +121,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
 
-        repository.saveRecipes(updatedRecipes)
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.saveRecipes(updatedRecipes)
+        }
 
         _uiState.update {
             it.copy(allRecipes = updatedRecipes)
@@ -131,28 +138,96 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         cookingTime: String,
         description: String,
         ingredients: List<String>,
-        instructions: List<String>
+        instructions: List<String>,
+        photoPath: String? = null
     ) {
-        val currentRecipes = _uiState.value.allRecipes
-
-        val newRecipe = SushiRecipe(
-            id = (currentRecipes.maxOfOrNull { it.id } ?: 0) + 1,
-            name = name,
-            category = category,
-            cookingTime = cookingTime,
-            description = description,
-            ingredients = ingredients,
-            instructions = instructions
-        )
-
-        val updatedRecipes = currentRecipes + newRecipe
-        repository.saveRecipes(updatedRecipes)
+        if (_uiState.value.isSavingRecipe) return
 
         _uiState.update {
-            it.copy(allRecipes = updatedRecipes)
+            it.copy(
+                isSavingRecipe = true,
+                recipeSaveError = null
+            )
         }
 
-        updateRecipes()
+        viewModelScope.launch {
+            try {
+                val newRecipe = withContext(Dispatchers.IO) {
+                    val permanentPhotoPath = photoPath?.let { sourcePath ->
+                        val sourceFile = File(sourcePath)
+
+                        if (!sourceFile.exists() || !sourceFile.isFile) {
+                            throw IOException("Selected photo was not found.")
+                        }
+
+                        val photoDirectory = File(
+                            getApplication<Application>().filesDir,
+                            "recipe_photos"
+                        )
+
+                        if (!photoDirectory.exists() &&
+                            !photoDirectory.mkdirs()
+                        ) {
+                            throw IOException("Could not create photo directory.")
+                        }
+
+                        val destinationFile = File(
+                            photoDirectory,
+                            "recipe_${System.currentTimeMillis()}.jpg"
+                        )
+
+                        sourceFile.copyTo(
+                            target = destinationFile,
+                            overwrite = false
+                        )
+
+                        destinationFile.absolutePath
+                    }
+
+                    val currentRecipes = _uiState.value.allRecipes
+
+                    SushiRecipe(
+                        id = (currentRecipes.maxOfOrNull { it.id } ?: 0) + 1,
+                        name = name,
+                        category = category,
+                        cookingTime = cookingTime,
+                        description = description,
+                        ingredients = ingredients,
+                        instructions = instructions,
+                        localImagePath = permanentPhotoPath
+                    )
+                }
+
+                val updatedRecipes = _uiState.value.allRecipes + newRecipe
+
+                withContext(Dispatchers.IO) {
+                    repository.saveRecipes(updatedRecipes)
+                }
+
+                _uiState.update {
+                    it.copy(
+                        allRecipes = updatedRecipes,
+                        isSavingRecipe = false,
+                        recipeSaveError = null
+                    )
+                }
+
+                updateRecipes()
+            } catch (exception: Exception) {
+                Log.e(
+                    "HomeViewModel",
+                    "Failed to save recipe",
+                    exception
+                )
+
+                _uiState.update {
+                    it.copy(
+                        isSavingRecipe = false,
+                        recipeSaveError = "Could not save recipe: ${exception.message}"
+                    )
+                }
+            }
+        }
     }
 
     fun getRecipe(recipeId: Int): SushiRecipe? {

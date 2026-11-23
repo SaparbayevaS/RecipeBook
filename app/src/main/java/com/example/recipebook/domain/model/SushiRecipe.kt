@@ -9,5 +9,6 @@ data class SushiRecipe(
     val ingredients: List<String>,
     val instructions: List<String>,
     val isFavorite: Boolean = false,
-    val imageUrl: String? = null
+    val imageUrl: String? = null,
+    val localImagePath: String? = null
 )

@@ -15,30 +15,37 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.recipebook.ui.theme.RecipeBookTheme
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import coil.compose.AsyncImage
+import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddRecipeScreen(
     onBackClick: () -> Unit = {},
+    onCameraClick: () -> Unit = {},
+    photoPath: String? = null,
     onSaveClick: (
         String,
         String,
         String,
         String,
         List<String>,
-        List<String>
-    ) -> Unit = { _, _, _, _, _, _ -> }
+        List<String>,
+        String?
+    ) -> Unit = { _, _, _, _, _, _, _ -> }
 ) {
     var name by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("Rolls") }
@@ -46,6 +53,9 @@ fun AddRecipeScreen(
     var description by remember { mutableStateOf("") }
     var ingredientsText by remember { mutableStateOf("") }
     var instructionsText by remember { mutableStateOf("") }
+    var selectedPhotoPath by remember(photoPath) {
+        mutableStateOf(photoPath)
+    }
 
     Scaffold(
         topBar = {
@@ -70,6 +80,46 @@ fun AddRecipeScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            Text(
+                text = "Recipe photo",
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            if (selectedPhotoPath != null) {
+                AsyncImage(
+                    model = File(selectedPhotoPath!!),
+                    contentDescription = "Recipe photo",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                TextButton(
+                    onClick = {
+                        selectedPhotoPath = null
+                    }
+                ) {
+                    Text("Remove photo")
+                }
+            }
+
+            Button(
+                onClick = onCameraClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+            ) {
+                Text(
+                    if (selectedPhotoPath == null) {
+                        "Take photo 📸"
+                    } else {
+                        "Retake photo 📸"
+                    }
+                )
+            }
+
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
@@ -134,7 +184,8 @@ fun AddRecipeScreen(
                             cookingTime.trim(),
                             description.trim(),
                             ingredientsText.lines().filter { it.isNotBlank() },
-                            instructionsText.lines().filter { it.isNotBlank() }
+                            instructionsText.lines().filter { it.isNotBlank() },
+                            selectedPhotoPath
                         )
                     }
                 },
@@ -149,21 +200,5 @@ fun AddRecipeScreen(
                 Text("Save Recipe")
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun AddRecipeScreenPreview() {
-    RecipeBookTheme {
-        AddRecipeScreen()
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun AddRecipeScreenDarkPreview() {
-    RecipeBookTheme(darkTheme = true) {
-        AddRecipeScreen()
     }
 }

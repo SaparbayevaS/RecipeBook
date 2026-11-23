@@ -87,9 +87,13 @@ fun RecipeDetailsScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (recipe.imageUrl != null) {
+                    val imageModel = recipe.localImagePath?.let {
+                        java.io.File(it)
+                    } ?: recipe.imageUrl
+
+                    if (imageModel != null) {
                         AsyncImage(
-                            model = recipe.imageUrl,
+                            model = imageModel,
                             contentDescription = recipe.name,
                             modifier = Modifier
                                 .fillMaxSize()

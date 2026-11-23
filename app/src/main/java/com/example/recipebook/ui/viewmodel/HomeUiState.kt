@@ -10,5 +10,7 @@ data class HomeUiState(
     val selectedCategory: String = "All",
     val isLoading: Boolean = true,
     val error: String? = null,
-    val isEmpty: Boolean = false
+    val isEmpty: Boolean = false,
+    val isSavingRecipe: Boolean = false,
+    val recipeSaveError: String? = null
 )
