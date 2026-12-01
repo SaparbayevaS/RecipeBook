@@ -3,7 +3,6 @@ package com.example.recipebook.data.repository
 import android.content.Context
 import com.example.recipebook.data.RecipeStorage
 import com.example.recipebook.data.remote.MealApiService
-import com.example.recipebook.data.remote.RetrofitClient
 import com.example.recipebook.domain.model.SushiRecipe
 import com.example.recipebook.domain.repository.SushiRepository
 import kotlinx.coroutines.async
@@ -12,7 +11,7 @@ import kotlinx.coroutines.coroutineScope
 
 class SushiRepositoryImpl(
     context: Context,
-    private val api: MealApiService = RetrofitClient.api
+    private val api: MealApiService
 ) : SushiRepository {
 
     private val appContext = context.applicationContext

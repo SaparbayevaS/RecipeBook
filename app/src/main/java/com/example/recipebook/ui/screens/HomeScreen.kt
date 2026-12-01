@@ -1,3 +1,4 @@
+
 package com.example.recipebook.ui.screens
 
 import androidx.compose.foundation.Image
@@ -60,9 +61,12 @@ fun HomeScreen(
     onTestError: () -> Unit,
     onRecipeClick: (Int) -> Unit,
     onFavoritesClick: () -> Unit,
-    onAddRecipeClick: () -> Unit
+    onAddRecipeClick: () -> Unit,
+    onSignOutClick: () -> Unit
 ) {
-    val categories = listOf("All", "Chicken", "Seafood", "Side", "Pork", "Vegetarian")
+    val categories = listOf(
+        "All", "Chicken", "Seafood", "Side", "Pork", "Vegetarian"
+    )
 
     Scaffold(
         topBar = {
@@ -90,10 +94,19 @@ fun HomeScreen(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
+
                     IconButton(onClick = onAddRecipeClick) {
                         Text(
                             text = "+",
                             style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
+                    IconButton(onClick = onSignOutClick) {
+                        Text(
+                            text = "↪",
+                            style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -105,6 +118,7 @@ fun HomeScreen(
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
+
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -112,6 +126,7 @@ fun HomeScreen(
             contentPadding = PaddingValues(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+
             item {
                 OutlinedTextField(
                     value = uiState.searchQuery,
@@ -182,6 +197,7 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     SushiSectionTitle(title = "Popular sushi")
+
                     Text(
                         text = "${uiState.recipes.size} recipes",
                         modifier = Modifier.padding(end = 16.dp),
@@ -215,7 +231,9 @@ fun HomeScreen(
                             text = uiState.error,
                             style = MaterialTheme.typography.bodyLarge
                         )
+
                         Spacer(modifier = Modifier.height(12.dp))
+
                         Button(onClick = onRetry) {
                             Text("Try again")
                         }
@@ -326,6 +344,7 @@ fun SushiRecipeCard(
                     )
                 }
             }
+
             Spacer(modifier = Modifier.size(14.dp))
 
             Column(modifier = Modifier.weight(1f)) {
@@ -369,7 +388,11 @@ fun SushiRecipeCard(
             IconButton(onClick = onFavouriteClick) {
                 Text(
                     text = if (recipe.isFavorite) "♥" else "♡",
-                    color = MaterialTheme.colorScheme.primary,
+                    color = if (recipe.isFavorite) {
+                        androidx.compose.ui.graphics.Color.Red
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                     style = MaterialTheme.typography.headlineSmall
                 )
             }
@@ -390,7 +413,8 @@ fun HomeLoadingPreview() {
             onTestError = {},
             onRecipeClick = {},
             onFavoritesClick = {},
-            onAddRecipeClick = {}
+            onAddRecipeClick = {},
+            onSignOutClick = {}
         )
     }
 }
@@ -411,7 +435,8 @@ fun HomeContentPreview() {
             onTestError = {},
             onRecipeClick = {},
             onFavoritesClick = {},
-            onAddRecipeClick = {}
+            onAddRecipeClick = {},
+            onSignOutClick = {}
         )
     }
 }
@@ -432,7 +457,8 @@ fun HomeEmptyPreview() {
             onTestError = {},
             onRecipeClick = {},
             onFavoritesClick = {},
-            onAddRecipeClick = {}
+            onAddRecipeClick = {},
+            onSignOutClick = {}
         )
     }
 }
@@ -453,7 +479,8 @@ fun HomeErrorPreview() {
             onTestError = {},
             onRecipeClick = {},
             onFavoritesClick = {},
-            onAddRecipeClick = {}
+            onAddRecipeClick = {},
+            onSignOutClick = {}
         )
     }
 }

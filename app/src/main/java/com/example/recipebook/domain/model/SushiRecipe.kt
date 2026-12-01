@@ -10,5 +10,6 @@ data class SushiRecipe(
     val instructions: List<String>,
     val isFavorite: Boolean = false,
     val imageUrl: String? = null,
-    val localImagePath: String? = null
+    val localImagePath: String? = null,
+    val firestoreId: String? = null
 )

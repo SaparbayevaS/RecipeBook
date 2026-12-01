@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "574561997378",
+    "project_id": "recipebook-6963a",
+    "storage_bucket": "recipebook-6963a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:574561997378:android:729ed57ac74a5a2fbd13db",
+        "android_client_info": {
+          "package_name": "com.example.recipebook"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBG8xIW4_vwRT0D2r6IQ2r2rqJtsb0ByhA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
