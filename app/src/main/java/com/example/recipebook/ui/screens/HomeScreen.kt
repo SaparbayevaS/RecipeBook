@@ -1,53 +1,27 @@
 
 package com.example.recipebook.ui.screens
 
-import androidx.compose.foundation.Image
-import coil.compose.AsyncImage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.recipebook.R
-import com.example.recipebook.data.SushiData
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.recipebook.domain.model.SushiRecipe
-import com.example.recipebook.ui.components.SushiSectionTitle
-import com.example.recipebook.ui.theme.RecipeBookTheme
+import com.example.recipebook.ui.theme.*
 import com.example.recipebook.ui.viewmodel.HomeUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -65,112 +39,329 @@ fun HomeScreen(
     onSignOutClick: () -> Unit
 ) {
     val categories = listOf(
-        "All", "Chicken", "Seafood", "Side", "Pork", "Vegetarian"
+        "All",
+        "Cold Rolls",
+        "Baked Rolls",
+        "Fried Rolls"
     )
 
+    val colors = MaterialTheme.colorScheme
+    val showSignOutDialog = remember { mutableStateOf(false) }
+
     Scaffold(
+        containerColor = colors.background,
         topBar = {
             TopAppBar(
                 title = {
                     Column {
                         Text(
                             text = "SushiBook",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                            style = MaterialTheme.typography.titleLarge,
+                            color = colors.primary,
+                            fontWeight = FontWeight.Bold
                         )
+
                         Text(
-                            text = "Your little sushi kitchen 🍣",
+                            text = "Your little sushi kitchen",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = colors.onSurfaceVariant
                         )
                     }
                 },
                 actions = {
-                    IconButton(onClick = onFavoritesClick) {
+                    TextButton(
+                        onClick = {
+                            showSignOutDialog.value = true
+                        }
+                    ) {
                         Text(
-                            text = "♥",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
-                    IconButton(onClick = onAddRecipeClick) {
-                        Text(
-                            text = "+",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
-                    IconButton(onClick = onSignOutClick) {
-                        Text(
-                            text = "↪",
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.primary
+                            text = "Sign out",
+                            color = colors.primary,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 12.sp
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
+                    containerColor = colors.background
                 )
             )
-        },
-        containerColor = MaterialTheme.colorScheme.background
+        }
     ) { innerPadding ->
 
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            contentPadding = PaddingValues(
+                horizontal = 20.dp,
+                vertical = 18.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(22.dp)
         ) {
 
+            // Welcome section
+            item {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Discover something\ndelicious.",
+                        style = MaterialTheme.typography.displayMedium,
+                        color = colors.onBackground
+                    )
+
+                    Text(
+                        text = "Fresh ideas for your next sushi creation.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurfaceVariant
+                    )
+                }
+            }
+
+            // Search
             item {
                 OutlinedTextField(
                     value = uiState.searchQuery,
                     onValueChange = onSearchChange,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    placeholder = { Text("Search sushi...") },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = {
+                        Text("Search sushi, ingredients...")
+                    },
+                    leadingIcon = {
+                        Text("⌕", fontSize = 25.sp)
+                    },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(18.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = colors.primary,
+                        unfocusedBorderColor = BorderColor,
+                        focusedContainerColor = colors.surface,
+                        unfocusedContainerColor = colors.surface,
+                        focusedTextColor = colors.onSurface,
+                        unfocusedTextColor = colors.onSurface,
+                        cursorColor = colors.primary
+                    )
                 )
             }
 
+            // Japanese Café banner
             item {
-                Image(
-                    painter = painterResource(
-                        id = R.drawable.sushi_illustration
-                    ),
-                    contentDescription =
-                        "Japanese sushi illustration with rolls and nigiri",
+                Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .height(170.dp)
-                        .clip(RoundedCornerShape(20.dp)),
-                    contentScale = ContentScale.Crop
-                )
-            }
-
-            item {
-                SushiSectionTitle(title = "Categories")
-            }
-
-            item {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        .height(175.dp),
+                    shape = RoundedCornerShape(26.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = PeachAccent
+                    )
                 ) {
-                    items(categories) { category ->
-                        CategoryChip(
-                            category = category,
-                            selected = uiState.selectedCategory == category,
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(22.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(9.dp)
+                        ) {
+                            Text(
+                                text = "JAPANESE CAFÉ",
+                                color = SoftBrown,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.5.sp
+                            )
+
+                            Text(
+                                text = "Made for\nsushi lovers",
+                                color = DeepGreen,
+                                fontSize = 25.sp,
+                                lineHeight = 30.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Text(
+                                text = "Roll, bake, fry and enjoy",
+                                color = SoftBrown,
+                                fontSize = 11.sp
+                            )
+                        }
+
+                        Text("🍣", fontSize = 68.sp)
+                    }
+                }
+            }
+
+            // Categories
+            item {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(13.dp)
+                ) {
+                    Text(
+                        text = "Explore categories",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = colors.onBackground
+                    )
+
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        items(categories) { category ->
+                            val selected =
+                                uiState.selectedCategory == category
+
+                            Surface(
+                                modifier = Modifier.clickable {
+                                    onCategorySelected(category)
+                                },
+                                shape = RoundedCornerShape(50.dp),
+                                color = if (selected) {
+                                    colors.primary
+                                } else {
+                                    colors.surface
+                                },
+                                border = if (selected) null else {
+                                    androidx.compose.foundation.BorderStroke(
+                                        1.dp,
+                                        BorderColor
+                                    )
+                                }
+                            ) {
+                                Text(
+                                    text = category,
+                                    modifier = Modifier.padding(
+                                        horizontal = 17.dp,
+                                        vertical = 11.dp
+                                    ),
+                                    color = if (selected) {
+                                        colors.onPrimary
+                                    } else {
+                                        colors.onSurface
+                                    },
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Recipes heading
+            item {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = if (uiState.selectedCategory == "All") {
+                            "Our sushi recipes"
+                        } else {
+                            uiState.selectedCategory
+                        },
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = colors.onBackground
+                    )
+
+                    Text(
+                        text = "${uiState.recipes.size} delicious ideas for you",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant
+                    )
+                }
+            }
+
+            // Recipe content
+            when {
+                uiState.isLoading -> {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(180.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(
+                                color = colors.primary
+                            )
+                        }
+                    }
+                }
+
+                uiState.error != null -> {
+                    item {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 30.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            Text(
+                                text = "Something went wrong",
+                                color = colors.error,
+                                style = MaterialTheme.typography.titleMedium
+                            )
+
+                            Text(
+                                text = uiState.error,
+                                color = colors.onSurfaceVariant
+                            )
+
+                            Button(
+                                onClick = onRetry,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = colors.primary
+                                ),
+                                shape = RoundedCornerShape(14.dp)
+                            ) {
+                                Text("Try again")
+                            }
+                        }
+                    }
+                }
+
+                uiState.isEmpty || uiState.recipes.isEmpty() -> {
+                    item {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 35.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text("🍱", fontSize = 44.sp)
+
+                            Text(
+                                text = "No recipes found",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = colors.onSurface
+                            )
+
+                            Text(
+                                text = "Try another search or category.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+
+                else -> {
+                    items(
+                        items = uiState.recipes,
+                        key = { recipe ->
+                            recipe.firestoreId ?: "local_${recipe.id}"
+                        }
+                    ) { recipe ->
+                        SushiRecipeCard(
+                            recipe = recipe,
                             onClick = {
-                                onCategorySelected(category)
+                                onRecipeClick(recipe.id)
+                            },
+                            onFavouriteClick = {
+                                onFavouriteClick(recipe.id)
                             }
                         )
                     }
@@ -178,122 +369,54 @@ fun HomeScreen(
             }
 
             item {
-                Text(
-                    text = "Test Error",
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .clickable(onClick = onTestError),
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.labelMedium
-                )
-            }
-
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    SushiSectionTitle(title = "Popular sushi")
-
-                    Text(
-                        text = "${uiState.recipes.size} recipes",
-                        modifier = Modifier.padding(end = 16.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-
-            if (uiState.isLoading) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(180.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                }
-            } else if (uiState.error != null) {
-                item {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(180.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = uiState.error,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        Button(onClick = onRetry) {
-                            Text("Try again")
-                        }
-                    }
-                }
-            } else if (uiState.isEmpty) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(180.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "No sushi found 🍣",
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                    }
-                }
-            } else {
-                items(
-                    items = uiState.recipes,
-                    key = { it.id }
-                ) { recipe ->
-                    SushiRecipeCard(
-                        recipe = recipe,
-                        onClick = { onRecipeClick(recipe.id) },
-                        onFavouriteClick = {
-                            onFavouriteClick(recipe.id)
-                        },
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                }
+                Spacer(modifier = Modifier.height(4.dp))
             }
         }
     }
-}
 
-@Composable
-fun CategoryChip(
-    category: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .clip(CircleShape)
-            .background(
-                if (selected) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.secondary
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = category,
-            color = if (selected) MaterialTheme.colorScheme.onPrimary
-            else MaterialTheme.colorScheme.onSecondary,
-            style = MaterialTheme.typography.labelLarge
+    // Sign out confirmation
+    if (showSignOutDialog.value) {
+        AlertDialog(
+            onDismissRequest = {
+                showSignOutDialog.value = false
+            },
+            title = {
+                Text(
+                    text = "Sign out?",
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = "Are you sure you want to sign out of your account?",
+                    color = colors.onSurfaceVariant
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showSignOutDialog.value = false
+                        onSignOutClick()
+                    }
+                ) {
+                    Text(
+                        text = "Sign out",
+                        color = colors.error,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showSignOutDialog.value = false
+                    }
+                ) {
+                    Text("Cancel")
+                }
+            },
+            shape = RoundedCornerShape(24.dp),
+            containerColor = colors.surface
         )
     }
 }
@@ -305,228 +428,100 @@ fun SushiRecipeCard(
     onFavouriteClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val colors = MaterialTheme.colorScheme
+
     Card(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(23.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = colors.surface
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 2.dp
+        )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(13.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (recipe.imageUrl != null) {
+            if (
+                recipe.localImagePath != null ||
+                recipe.imageUrl != null
+            ) {
                 AsyncImage(
-                    model = recipe.imageUrl,
+                    model = recipe.localImagePath ?: recipe.imageUrl,
                     contentDescription = recipe.name,
                     modifier = Modifier
-                        .size(76.dp)
-                        .clip(RoundedCornerShape(16.dp)),
-                    contentScale = ContentScale.Crop
+                        .size(108.dp)
+                        .clip(RoundedCornerShape(17.dp))
+                        .background(LightGreen)
                 )
             } else {
                 Box(
                     modifier = Modifier
-                        .size(76.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.secondary),
+                        .size(108.dp)
+                        .clip(RoundedCornerShape(17.dp))
+                        .background(LightGreen),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = "🍣",
-                        style = MaterialTheme.typography.headlineLarge
-                    )
+                    Text("🍣", fontSize = 40.sp)
                 }
             }
 
-            Spacer(modifier = Modifier.size(14.dp))
+            Spacer(modifier = Modifier.width(14.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 Text(
-                    text = recipe.name,
-                    style = MaterialTheme.typography.titleMedium,
+                    text = recipe.category.uppercase(),
+                    color = MatchaGreen,
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    letterSpacing = 1.sp
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
-
                 Text(
-                    text = recipe.description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = recipe.name,
+                    color = colors.onSurface,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = recipe.description,
+                    color = colors.onSurfaceVariant,
+                    fontSize = 12.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "⏱ ${recipe.cookingTime}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-
-                    Spacer(modifier = Modifier.size(12.dp))
-
-                    Text(
-                        text = recipe.category,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text(
+                    text = "◷ ${recipe.cookingTime}",
+                    color = colors.primary,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
 
             IconButton(onClick = onFavouriteClick) {
                 Text(
                     text = if (recipe.isFavorite) "♥" else "♡",
                     color = if (recipe.isFavorite) {
-                        androidx.compose.ui.graphics.Color.Red
+                        SushiRed
                     } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                        colors.onSurfaceVariant
                     },
-                    style = MaterialTheme.typography.headlineSmall
+                    fontSize = 25.sp
                 )
             }
         }
-    }
-}
-
-@Preview(showBackground = true, name = "Loading State")
-@Composable
-fun HomeLoadingPreview() {
-    RecipeBookTheme {
-        HomeScreen(
-            uiState = HomeUiState(isLoading = true),
-            onSearchChange = {},
-            onCategorySelected = {},
-            onFavouriteClick = {},
-            onRetry = {},
-            onTestError = {},
-            onRecipeClick = {},
-            onFavoritesClick = {},
-            onAddRecipeClick = {},
-            onSignOutClick = {}
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "Content State")
-@Composable
-fun HomeContentPreview() {
-    RecipeBookTheme {
-        HomeScreen(
-            uiState = HomeUiState(
-                recipes = SushiData.recipes,
-                isLoading = false
-            ),
-            onSearchChange = {},
-            onCategorySelected = {},
-            onFavouriteClick = {},
-            onRetry = {},
-            onTestError = {},
-            onRecipeClick = {},
-            onFavoritesClick = {},
-            onAddRecipeClick = {},
-            onSignOutClick = {}
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "Empty State")
-@Composable
-fun HomeEmptyPreview() {
-    RecipeBookTheme {
-        HomeScreen(
-            uiState = HomeUiState(
-                isLoading = false,
-                isEmpty = true
-            ),
-            onSearchChange = {},
-            onCategorySelected = {},
-            onFavouriteClick = {},
-            onRetry = {},
-            onTestError = {},
-            onRecipeClick = {},
-            onFavoritesClick = {},
-            onAddRecipeClick = {},
-            onSignOutClick = {}
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "Error State")
-@Composable
-fun HomeErrorPreview() {
-    RecipeBookTheme {
-        HomeScreen(
-            uiState = HomeUiState(
-                isLoading = false,
-                error = "Something went wrong. Please try again."
-            ),
-            onSearchChange = {},
-            onCategorySelected = {},
-            onFavouriteClick = {},
-            onRetry = {},
-            onTestError = {},
-            onRecipeClick = {},
-            onFavoritesClick = {},
-            onAddRecipeClick = {},
-            onSignOutClick = {}
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun CategoryChipPreview() {
-    RecipeBookTheme {
-        CategoryChip(
-            category = "Rolls",
-            selected = true,
-            onClick = {}
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "Category Chip Dark")
-@Composable
-fun CategoryChipDarkPreview() {
-    RecipeBookTheme(darkTheme = true) {
-        CategoryChip(
-            category = "Rolls",
-            selected = true,
-            onClick = {}
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun SushiRecipeCardPreview() {
-    RecipeBookTheme {
-        SushiRecipeCard(
-            recipe = SushiData.recipes.first(),
-            onClick = {}
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "Recipe Card Dark")
-@Composable
-fun SushiRecipeCardDarkPreview() {
-    RecipeBookTheme(darkTheme = true) {
-        SushiRecipeCard(
-            recipe = SushiData.recipes.first(),
-            onClick = {}
-        )
     }
 }

@@ -1,4 +1,3 @@
-
 package com.example.recipebook.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -8,31 +7,51 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
 private val LightColorScheme = lightColorScheme(
-    primary = SushiRed,
+    primary = MatchaGreen,
     onPrimary = White,
+
     secondary = SakuraPink,
     onSecondary = DarkText,
-    tertiary = DarkRed,
+
+    tertiary = SushiRed,
+    onTertiary = White,
+
     background = SoftWhite,
     onBackground = DarkText,
+
     surface = White,
     onSurface = DarkText,
-    surfaceVariant = SoftGray,
-    onSurfaceVariant = DarkText
+
+    surfaceVariant = LightGreen,
+    onSurfaceVariant = MutedText,
+
+    outline = BorderColor,
+    error = ErrorRed,
+    onError = White
 )
 
 private val DarkColorScheme = darkColorScheme(
     primary = DarkRed,
-    onPrimary = DarkBackground,
+    onPrimary = White,
+
     secondary = DarkPink,
     onSecondary = LightText,
-    tertiary = SakuraPink,
+
+    tertiary = DarkRed,
+    onTertiary = DarkBackground,
+
     background = DarkBackground,
     onBackground = LightText,
+
     surface = DarkSurface,
     onSurface = LightText,
+
     surfaceVariant = DarkPink,
-    onSurfaceVariant = LightText
+    onSurfaceVariant = Cream,
+
+    outline = MutedText,
+    error = ErrorRed,
+    onError = White
 )
 
 @Composable

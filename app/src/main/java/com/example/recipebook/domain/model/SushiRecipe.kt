@@ -1,3 +1,4 @@
+
 package com.example.recipebook.domain.model
 
 data class SushiRecipe(

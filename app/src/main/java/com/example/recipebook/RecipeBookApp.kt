@@ -1,3 +1,4 @@
+
 package com.example.recipebook
 
 import android.app.Application
@@ -13,6 +14,7 @@ class RecipeBookApp : Application() {
 
         startKoin {
             androidContext(this@RecipeBookApp)
+
             modules(
                 networkModule,
                 appModule

@@ -20,12 +20,21 @@ class AuthRepositoryImpl(
         password: String
     ): Result<Unit> {
         return try {
+            require(email.isNotBlank()) {
+                "Email cannot be empty."
+            }
+
+            require(password.isNotBlank()) {
+                "Password cannot be empty."
+            }
+
             auth.createUserWithEmailAndPassword(
-                email,
+                email.trim(),
                 password
             ).await()
 
             saveFcmToken()
+
             Result.success(Unit)
 
         } catch (e: Exception) {
@@ -38,12 +47,21 @@ class AuthRepositoryImpl(
         password: String
     ): Result<Unit> {
         return try {
+            require(email.isNotBlank()) {
+                "Email cannot be empty."
+            }
+
+            require(password.isNotBlank()) {
+                "Password cannot be empty."
+            }
+
             auth.signInWithEmailAndPassword(
-                email,
+                email.trim(),
                 password
             ).await()
 
             saveFcmToken()
+
             Result.success(Unit)
 
         } catch (e: Exception) {
@@ -51,6 +69,7 @@ class AuthRepositoryImpl(
         }
     }
 
+    // Save FCM token to Firestore
     private suspend fun saveFcmToken() {
         try {
             val userId = auth.currentUser?.uid ?: return
@@ -67,7 +86,11 @@ class AuthRepositoryImpl(
             Log.d("FCM", "Token saved successfully")
 
         } catch (e: Exception) {
-            Log.e("FCM", "Failed to save token", e)
+            Log.e(
+                "FCM",
+                "Failed to save token",
+                e
+            )
         }
     }
 

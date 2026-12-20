@@ -13,18 +13,16 @@ private const val BASE_URL =
 
 val networkModule = module {
 
-    // 1. Create OkHttpClient
     single {
         OkHttpClient.Builder()
             .addInterceptor(
                 HttpLoggingInterceptor().apply {
-                    level = HttpLoggingInterceptor.Level.BODY
+                    level = HttpLoggingInterceptor.Level.BASIC
                 }
             )
             .build()
     }
 
-    // 2. Create Retrofit
     single {
         Retrofit.Builder()
             .baseUrl(BASE_URL)
@@ -33,7 +31,6 @@ val networkModule = module {
             .build()
     }
 
-    // 3. Create API service
     single<MealApiService> {
         get<Retrofit>().create(MealApiService::class.java)
     }

@@ -31,37 +31,57 @@ class AuthViewModel(
 
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
+    // Registration
     fun signUp(email: String, password: String) {
         authenticate {
             repository.signUp(email, password)
         }
     }
 
+    // Login
     fun signIn(email: String, password: String) {
         authenticate {
             repository.signIn(email, password)
         }
     }
 
-    private fun authenticate(action: suspend () -> Result<Unit>) {
+    // Shared authentication logic
+    private fun authenticate(
+        action: suspend () -> Result<Unit>
+    ) {
         viewModelScope.launch {
-            _uiState.value = AuthUiState(isLoading = true)
 
-            val result = action()
+            _uiState.value = AuthUiState(
+                isLoading = true
+            )
+
+            val result = try {
+                action()
+            } catch (exception: Exception) {
+                Result.failure(exception)
+            }
 
             _uiState.value = if (result.isSuccess) {
-                AuthUiState(isLoggedIn = true)
-            } else {
+
                 AuthUiState(
-                    errorMessage = result.exceptionOrNull()?.toUserMessage()
+                    isLoggedIn = true
+                )
+
+            } else {
+
+                AuthUiState(
+                    errorMessage = result.exceptionOrNull()
+                        ?.toUserMessage()
                         ?: "Something went wrong. Please try again."
                 )
             }
         }
     }
 
+    // Convert Firebase errors into user-friendly messages
     private fun Throwable.toUserMessage(): String {
         return when (this) {
+
             is FirebaseAuthWeakPasswordException ->
                 "Password must contain at least 6 characters."
 
@@ -79,8 +99,10 @@ class AuthViewModel(
         }
     }
 
+    // Logout
     fun signOut() {
         repository.signOut()
+
         _uiState.value = AuthUiState()
     }
 }

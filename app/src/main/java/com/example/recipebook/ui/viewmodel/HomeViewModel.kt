@@ -7,8 +7,8 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recipebook.domain.model.SushiRecipe
-import com.example.recipebook.domain.repository.SushiRepository
 import com.example.recipebook.domain.repository.FirestoreRepository
+import com.example.recipebook.domain.repository.SushiRepository
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.auth.FirebaseAuth
 import java.io.File
@@ -35,7 +35,6 @@ class HomeViewModel(
     private var apiRecipes: List<SushiRecipe> = emptyList()
     private var cloudRecipes: List<SushiRecipe> = emptyList()
 
-    // Temporary favorite states while Firestore synchronizes
     private val pendingFavorites = mutableMapOf<String, Boolean>()
 
     private var firestoreJob: Job? = null
@@ -49,8 +48,10 @@ class HomeViewModel(
         } else {
             firestoreJob?.cancel()
             firestoreJob = null
+
             cloudRecipes = emptyList()
             pendingFavorites.clear()
+
             publishRecipes()
         }
     }
@@ -62,7 +63,7 @@ class HomeViewModel(
         auth.addAuthStateListener(authListener)
     }
 
-    // Observe Firestore in real time
+    // Observe user-created recipes from Firestore
     private fun observeFirestoreRecipes() {
         if (firestoreJob?.isActive == true) return
 
@@ -90,8 +91,7 @@ class HomeViewModel(
                         if (documentId == null) {
                             recipe
                         } else {
-                            val pendingValue =
-                                pendingFavorites[documentId]
+                            val pendingValue = pendingFavorites[documentId]
 
                             if (pendingValue != null) {
                                 if (recipe.isFavorite == pendingValue) {
@@ -105,19 +105,12 @@ class HomeViewModel(
                         }
                     }
 
-                    Log.d(
-                        "FAVORITE_TEST",
-                        cloudRecipes.joinToString {
-                            "${it.name} = ${it.isFavorite}"
-                        }
-                    )
-
                     publishRecipes()
                 }
         }
     }
 
-    // Load API recipes
+    // Load default sushi recipes
     private fun loadRecipes(simulateError: Boolean = false) {
         viewModelScope.launch {
             _uiState.update {
@@ -155,7 +148,7 @@ class HomeViewModel(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        error = "Something went wrong. Please check your internet connection and try again.",
+                        error = "Something went wrong. Please try again.",
                         isEmpty = false
                     )
                 }
@@ -163,9 +156,12 @@ class HomeViewModel(
         }
     }
 
-    // Combine API and Firestore recipes
+    // Combine default and user-created recipes
     private fun publishRecipes() {
-        val combinedRecipes = apiRecipes + cloudRecipes
+        val combinedRecipes = (apiRecipes + cloudRecipes)
+            .distinctBy { recipe ->
+                recipe.firestoreId ?: "local_${recipe.id}"
+            }
 
         _uiState.update {
             it.copy(allRecipes = combinedRecipes)
@@ -187,7 +183,10 @@ class HomeViewModel(
 
                 val matchesCategory =
                     currentState.selectedCategory == "All" ||
-                            recipe.category == currentState.selectedCategory
+                            recipe.category.equals(
+                                currentState.selectedCategory,
+                                ignoreCase = true
+                            )
 
                 matchesSearch && matchesCategory
             }
@@ -240,13 +239,10 @@ class HomeViewModel(
         )
 
         if (recipe.firestoreId != null) {
-
             val documentId = recipe.firestoreId
 
-            // Remember the latest desired state
             pendingFavorites[documentId] = updatedRecipe.isFavorite
 
-            // Update the UI immediately
             cloudRecipes = cloudRecipes.map {
                 if (it.firestoreId == documentId) {
                     updatedRecipe
@@ -257,7 +253,6 @@ class HomeViewModel(
 
             publishRecipes()
 
-            // Save to Firestore
             viewModelScope.launch {
                 try {
                     firestoreRepository.updateRecipe(updatedRecipe)
@@ -289,7 +284,6 @@ class HomeViewModel(
             }
 
         } else {
-
             apiRecipes = apiRecipes.map {
                 if (it.id == recipeId) updatedRecipe else it
             }
@@ -314,6 +308,32 @@ class HomeViewModel(
     ) {
         if (_uiState.value.isSavingRecipe) return
 
+        val allowedCategories = setOf(
+            "Cold Rolls",
+            "Baked Rolls",
+            "Fried Rolls"
+        )
+
+        val parsedCookingTime = cookingTime.toIntOrNull()
+
+        if (
+            name.isBlank() ||
+            parsedCookingTime == null ||
+            parsedCookingTime !in 1..1440 ||
+            category !in allowedCategories ||
+            ingredients.isEmpty() ||
+            ingredients.any { it.isBlank() } ||
+            instructions.isEmpty() ||
+            instructions.any { it.isBlank() }
+        ) {
+            _uiState.update {
+                it.copy(
+                    recipeSaveError = "Please check your recipe details."
+                )
+            }
+            return
+        }
+
         _uiState.update {
             it.copy(
                 isSavingRecipe = true,
@@ -322,8 +342,10 @@ class HomeViewModel(
         }
 
         viewModelScope.launch {
+            var permanentPhotoPath: String? = null
+
             try {
-                val permanentPhotoPath = withContext(Dispatchers.IO) {
+                permanentPhotoPath = withContext(Dispatchers.IO) {
                     photoPath?.let { sourcePath ->
 
                         val sourceFile = File(sourcePath)
@@ -337,12 +359,11 @@ class HomeViewModel(
                             "recipe_photos"
                         )
 
-                        if (!photoDirectory.exists() &&
+                        if (
+                            !photoDirectory.exists() &&
                             !photoDirectory.mkdirs()
                         ) {
-                            throw IOException(
-                                "Could not create photo directory."
-                            )
+                            throw IOException("Could not create photo directory.")
                         }
 
                         val destinationFile = File(
@@ -361,17 +382,16 @@ class HomeViewModel(
 
                 val newRecipe = SushiRecipe(
                     id = 0,
-                    name = name,
+                    name = name.trim(),
                     category = category,
-                    cookingTime = cookingTime,
-                    description = description,
-                    ingredients = ingredients,
-                    instructions = instructions,
+                    cookingTime = "$parsedCookingTime min",
+                    description = description.trim(),
+                    ingredients = ingredients.map { it.trim() },
+                    instructions = instructions.map { it.trim() },
                     localImagePath = permanentPhotoPath
                 )
 
-                val documentId =
-                    firestoreRepository.addRecipe(newRecipe)
+                val documentId = firestoreRepository.addRecipe(newRecipe)
 
                 val savedRecipe = newRecipe.copy(
                     id = documentId.hashCode(),
@@ -403,6 +423,12 @@ class HomeViewModel(
                     exception
                 )
 
+                permanentPhotoPath?.let { path ->
+                    withContext(Dispatchers.IO) {
+                        File(path).delete()
+                    }
+                }
+
                 _uiState.update {
                     it.copy(
                         isSavingRecipe = false,
@@ -419,6 +445,12 @@ class HomeViewModel(
         viewModelScope.launch {
             try {
                 firestoreRepository.deleteRecipe(recipe)
+
+                recipe.localImagePath?.let { path ->
+                    withContext(Dispatchers.IO) {
+                        File(path).delete()
+                    }
+                }
             } catch (exception: Exception) {
                 Log.e(
                     "HomeViewModel",
@@ -429,16 +461,19 @@ class HomeViewModel(
         }
     }
 
+    // Find a recipe by ID
     fun getRecipe(recipeId: Int): SushiRecipe? {
         return _uiState.value.allRecipes.find {
             it.id == recipeId
         }
     }
 
+    // Retry loading recipes
     fun onRetry() {
         loadRecipes()
     }
 
+    // Simulate an error for testing
     fun simulateError() {
         loadRecipes(simulateError = true)
     }
@@ -448,6 +483,7 @@ class HomeViewModel(
         firestoreJob?.cancel()
 
         Log.d("HomeViewModel", "HomeViewModel cleared")
+
         super.onCleared()
     }
 }

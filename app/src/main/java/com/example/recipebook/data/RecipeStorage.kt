@@ -1,3 +1,4 @@
+
 package com.example.recipebook.data
 
 import android.content.Context
@@ -55,21 +56,21 @@ object RecipeStorage {
 
                 SushiRecipe(
                     id = jsonObject.getInt("id"),
-                    name = jsonObject.getString("name"),
-                    category = jsonObject.getString("category"),
-                    cookingTime = jsonObject.getString("cookingTime"),
-                    description = jsonObject.getString("description"),
+                    name = jsonObject.optString("name", ""),
+                    category = jsonObject.optString("category", "Japanese"),
+                    cookingTime = jsonObject.optString("cookingTime", "Not specified"),
+                    description = jsonObject.optString("description", ""),
                     ingredients = jsonObject
-                        .getJSONArray("ingredients")
+                        .optJSONArray("ingredients")
                         .toStringList(),
                     instructions = jsonObject
-                        .getJSONArray("instructions")
+                        .optJSONArray("instructions")
                         .toStringList(),
-                    isFavorite = jsonObject.getBoolean("isFavorite"),
+                    isFavorite = jsonObject.optBoolean("isFavorite", false),
                     imageUrl = jsonObject.optString("imageUrl")
-                        .takeIf { it.isNotBlank() && it != "null" },
+                        .takeUnless { it.isBlank() || it == "null" },
                     localImagePath = jsonObject.optString("localImagePath")
-                        .takeIf { it.isNotBlank() && it != "null" }
+                        .takeUnless { it.isBlank() || it == "null" }
                 )
             }
         } catch (exception: Exception) {
@@ -77,9 +78,11 @@ object RecipeStorage {
         }
     }
 
-    private fun JSONArray.toStringList(): List<String> {
+    private fun JSONArray?.toStringList(): List<String> {
+        if (this == null) return emptyList()
+
         return List(length()) { index ->
-            getString(index)
-        }
+            optString(index, "")
+        }.filter { it.isNotBlank() }
     }
 }

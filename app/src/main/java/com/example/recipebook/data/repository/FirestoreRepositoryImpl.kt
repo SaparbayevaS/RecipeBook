@@ -24,6 +24,7 @@ class FirestoreRepositoryImpl(
             )
             .collection("recipes")
 
+    // Observe recipes in real time
     override fun observeRecipes(): Flow<List<SushiRecipe>> {
         return recipesCollection()
             .snapshots()
@@ -35,14 +36,17 @@ class FirestoreRepositoryImpl(
             }
     }
 
+    // Add a new recipe
     override suspend fun addRecipe(recipe: SushiRecipe): String {
         val firestoreRecipe = recipe.toFirestoreRecipe()
+
         return recipesCollection()
             .add(firestoreRecipe)
             .await()
             .id
     }
 
+    // Update an existing recipe
     override suspend fun updateRecipe(recipe: SushiRecipe) {
         val documentId = recipe.firestoreId
             ?: throw IllegalArgumentException("Recipe has no Firestore ID")
@@ -53,6 +57,7 @@ class FirestoreRepositoryImpl(
             .await()
     }
 
+    // Delete a recipe
     override suspend fun deleteRecipe(recipe: SushiRecipe) {
         val documentId = recipe.firestoreId
             ?: throw IllegalArgumentException("Recipe has no Firestore ID")
@@ -63,6 +68,7 @@ class FirestoreRepositoryImpl(
             .await()
     }
 
+    // Convert Firestore data to SushiRecipe
     private fun FirestoreRecipe.toSushiRecipe(documentId: String) =
         SushiRecipe(
             id = documentId.hashCode(),
@@ -77,6 +83,7 @@ class FirestoreRepositoryImpl(
             firestoreId = documentId
         )
 
+    // Convert SushiRecipe to Firestore data
     private fun SushiRecipe.toFirestoreRecipe() =
         FirestoreRecipe(
             name = name,

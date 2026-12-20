@@ -24,7 +24,10 @@ class MainActivity : ComponentActivity() {
         registerForActivityResult(
             ActivityResultContracts.RequestPermission()
         ) { isGranted ->
-            Log.d("FCM", "Notification permission granted: $isGranted")
+            Log.d(
+                "FCM",
+                "Notification permission granted: $isGranted"
+            )
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,10 +35,10 @@ class MainActivity : ComponentActivity() {
 
         Log.d("MainActivity", "onCreate")
 
+        enableEdgeToEdge()
+
         requestNotificationPermission()
         getAndSaveFcmToken()
-
-        enableEdgeToEdge()
 
         setContent {
             RecipeBookTheme {
@@ -44,7 +47,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // Получение и сохранение FCM-токена
+    // Get FCM token and save it to Firestore
     private fun getAndSaveFcmToken() {
         FirebaseMessaging.getInstance().token
             .addOnCompleteListener { task ->
@@ -66,7 +69,10 @@ class MainActivity : ComponentActivity() {
                                 SetOptions.merge()
                             )
                             .addOnSuccessListener {
-                                Log.d("FCM", "Token saved to Firestore")
+                                Log.d(
+                                    "FCM",
+                                    "Token saved to Firestore"
+                                )
                             }
                             .addOnFailureListener { exception ->
                                 Log.e(
@@ -76,7 +82,10 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                     } else {
-                        Log.d("FCM", "User is not logged in")
+                        Log.d(
+                            "FCM",
+                            "User is not logged in"
+                        )
                     }
 
                 } else {
@@ -89,7 +98,7 @@ class MainActivity : ComponentActivity() {
             }
     }
 
-    // Запрос разрешения на уведомления для Android 13+
+    // Request notification permission for Android 13+
     private fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 

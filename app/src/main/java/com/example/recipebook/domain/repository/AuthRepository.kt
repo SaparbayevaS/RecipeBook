@@ -1,3 +1,4 @@
+
 package com.example.recipebook.domain.repository
 
 interface AuthRepository {
